@@ -8,7 +8,8 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Animated, Dimensions, Modal, Platform, TouchableOpacity, View } from 'react-native';
 import { Text } from './lib/components';
 import { ConfigContext } from './lib/contexts';
-import { API_URL, ERRO } from './lib/utils';
+import { sair as sairAuth } from './lib/rotasAuth';
+import { ERRO } from './lib/utils';
 import CadastroScreen from './Screens/CadastroScreen';
 import CalendarioScreen from './Screens/CalendarioScreen';
 import FocoScreen from './Screens/FocoScreen';
@@ -21,8 +22,6 @@ import NotasScreen from './Screens/NotasScreen';
 import PerfilScreen from './Screens/PerfilScreen';
 import TarefaScreen from './Screens/TarefaScreen';
 import { colors, styles } from './styles';
-
-export { API_URL };
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -66,12 +65,9 @@ function MenuProvider({ children }) {
   });
 
   const sair = async () => {
-    await AsyncStorage.removeItem('usuario');
+    await sairAuth();
     fechar(() => navRef.reset({ index: 0, routes: [{ name: 'Login' }] }));
   };
-
-  const linha = { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 12 };
-  const caixaIcone = { width: 28, alignItems: 'center' };
 
   return (
     <MenuContext.Provider value={{ abrir }}>
@@ -112,7 +108,7 @@ function MenuProvider({ children }) {
 function BotaoMenu() {
   const { abrir } = useContext(MenuContext);
   return (
-    <TouchableOpacity onPress={abrir} style={{ marginLeft: 16 }}>
+    <TouchableOpacity onPress={abrir} style={styles.botaoMenu}>
       <Ionicons name="menu" size={28} color={colors.text} />
     </TouchableOpacity>
   );

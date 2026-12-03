@@ -4,24 +4,21 @@ import { useEffect, useState } from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '../lib/components';
 import { useLista } from '../lib/hooks';
+import { sair } from '../lib/rotasAuth';
 import { COR_PRIORIDADE, COR_TIPO, DIAS_SEMANA, ERRO, corNota, hojeMs, paraData, rotuloDias, toMin } from '../lib/utils';
 import { colors, comCor, styles } from '../styles';
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const NOMES_DIA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
 
-const AZUL = '#3B6E8F';
-const ROXO = '#7A5C99';
-const ROSA = '#B5527A';
-
 const HIT = { top: 10, bottom: 10, left: 10, right: 10 };
 
 const ATALHOS = [
-  { nome: 'Lembretes', icone: 'notifications-outline', cor: ROXO },
-  { nome: 'Notas', icone: 'bar-chart-outline', cor: AZUL },
+  { nome: 'Lembretes', icone: 'notifications-outline', cor: colors.roxo },
+  { nome: 'Notas', icone: 'bar-chart-outline', cor: colors.azul },
   { nome: 'Metas', icone: 'flag-outline', cor: colors.olive },
   { nome: 'Foco', icone: 'timer-outline', cor: colors.tan },
-  { nome: 'Perfil', icone: 'person-outline', cor: ROSA },
+  { nome: 'Perfil', icone: 'person-outline', cor: colors.rosa },
 ];
 
 function Secao({ titulo, icone, cor = colors.text, acao, onAcao, children }) {
@@ -87,7 +84,7 @@ export default function HomeScreen({ navigation, route }) {
   }, [navigation]);
 
   const handleSair = async () => {
-    await AsyncStorage.removeItem('usuario');
+    await sair();
     navigation.getParent().replace('Login');
   };
 
@@ -164,8 +161,8 @@ export default function HomeScreen({ navigation, route }) {
 
       <View style={styles.numeros}>
         <Numero valor={pendentes.length} rotulo="tarefas" icone="clipboard-outline" cor={atrasadas ? ERRO : colors.tan} onPress={ir('Tarefa')} />
-        <Numero valor={lembretesPendentes} rotulo="lembretes" icone="notifications-outline" cor={ROXO} onPress={ir('Lembretes')} />
-        <Numero valor={minFocoHoje} rotulo="min de foco" icone="timer-outline" cor={AZUL} onPress={ir('Foco')} />
+        <Numero valor={lembretesPendentes} rotulo="lembretes" icone="notifications-outline" cor={colors.roxo} onPress={ir('Lembretes')} />
+        <Numero valor={minFocoHoje} rotulo="min de foco" icone="timer-outline" cor={colors.azul} onPress={ir('Foco')} />
       </View>
       {atrasadas ? <Text style={styles.atrasadas}>Você tem {atrasadas} tarefa(s) atrasada(s).</Text> : null}
 
@@ -191,13 +188,13 @@ export default function HomeScreen({ navigation, route }) {
         )}
       </Secao>
 
-      <Secao titulo="Próximas datas" icone="calendar-number-outline" cor={AZUL} acao="Calendário" onAcao={ir('Calendario')}>
+      <Secao titulo="Próximas datas" icone="calendar-number-outline" cor={colors.azul} acao="Calendário" onAcao={ir('Calendario')}>
         {proximasDatas.length === 0 ? (
-          <Vazio texto="Nenhuma prova ou trabalho à vista." botao="Adicionar atividade" onPress={ir('Calendario')} cor={AZUL} />
+          <Vazio texto="Nenhuma prova ou trabalho à vista." botao="Adicionar atividade" onPress={ir('Calendario')} cor={colors.azul} />
         ) : (
           <View style={styles.pilha}>
             {proximasDatas.map((a) => (
-              <View key={a.id} style={[styles.cartao, comCor(COR_TIPO[a.tipo] || AZUL), styles.linha]}>
+              <View key={a.id} style={[styles.cartao, comCor(COR_TIPO[a.tipo] || colors.azul), styles.linha]}>
                 <View style={[styles.dataBox, { backgroundColor: COR_TIPO[a.tipo] || colors.olive }]}>
                   <Text style={styles.dataTexto}>{a.data}</Text>
                 </View>
@@ -218,7 +215,7 @@ export default function HomeScreen({ navigation, route }) {
           <View style={styles.pilha}>
             {metasAbertas.map((m) => {
               const pct = Math.min(100, Math.round((m.feito / m.alvo) * 100));
-              const corM = pct >= 66 ? colors.olive : pct >= 33 ? colors.tan : AZUL;
+              const corM = pct >= 66 ? colors.olive : pct >= 33 ? colors.tan : colors.azul;
               return (
                 <View key={m.id} style={[styles.cartao, comCor(corM)]}>
                   <View style={styles.metaTopo}>
@@ -245,7 +242,7 @@ export default function HomeScreen({ navigation, route }) {
         </TouchableOpacity>
       ) : null}
 
-      <Secao titulo="Atalhos" icone="apps-outline" cor={ROSA}>
+      <Secao titulo="Atalhos" icone="apps-outline" cor={colors.rosa}>
         <View style={styles.atalhos}>
           {ATALHOS.map((a) => (
             <TouchableOpacity key={a.nome} onPress={ir(a.nome)} style={[styles.cartao, styles.atalho, { backgroundColor: a.cor + '1A', borderColor: a.cor + '55' }]}>

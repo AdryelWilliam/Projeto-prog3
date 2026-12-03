@@ -36,7 +36,7 @@ export default function PerfilScreen({ navigation }) {
     <ScrollView style={styles.container} contentContainerStyle={ styles.conteudo }>
       <Text style={[styles.secaoTitulo, styles.mb16]}>Perfil</Text>
       <Text style={styles.rotulo}>E-mail</Text>
-      <Text style={[styles.cardTitulo, { marginBottom: 16 }]}>{usuario?.email || 'Modo demo (sem login)'}</Text>
+      <Text style={[styles.cardTitulo, styles.mb16]}>{usuario?.email || 'Modo demo (sem login)'}</Text>
 
       <Text style={styles.rotulo}>Nome</Text>
       <TextInput

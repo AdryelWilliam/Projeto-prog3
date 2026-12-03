@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Chips, Text } from '../lib/components';
 import { useLista } from '../lib/hooks';
 import { colors, styles } from '../styles';
@@ -16,6 +16,7 @@ export default function FocoScreen() {
   const [restante, setRestante] = useState(25 * 60);
   const [rodando, setRodando] = useState(false);
   const [metaId, setMetaId] = useState(null);
+  const [aviso, setAviso] = useState('');
   const fim = useRef(0);
 
   const total = minutos * 60;
@@ -35,6 +36,7 @@ export default function FocoScreen() {
 
   const alternar = () => {
     if (!rodando) fim.current = Date.now() + restante * 1000;
+    setAviso('');
     setRodando(!rodando);
   };
 
@@ -57,11 +59,11 @@ export default function FocoScreen() {
       if (metaId) {
         salvarMetas(metas.map((m) => (m.id === metaId ? { ...m, feito: Math.round((m.feito + minutos / 60) * 100) / 100 } : m)));
       }
-      Alert.alert('Sessão concluída!', `Você focou por ${minutos} min. Hora de uma pausa.`);
       trocarModo('Pausa');
+      setAviso(`Sessão concluída! Você focou por ${minutos} min. Hora de uma pausa.`);
     } else {
-      Alert.alert('Pausa terminada', 'Vamos voltar ao foco?');
       trocarModo('Foco');
+      setAviso('Pausa terminada. Vamos voltar ao foco?');
     }
   };
 
@@ -83,7 +85,8 @@ export default function FocoScreen() {
         </View>
         {modo === 'Foco' && metaAtual ? <Text style={[styles.cardDescricao, styles.mt12]}>Contando para: {metaAtual.titulo}</Text> : null}
       </View>
-      <View style={{ opacity: rodando ? 0.4 : 1, marginTop: 24 }} pointerEvents={rodando ? 'none' : 'auto'}>
+      {aviso ? <Text style={styles.aviso}>{aviso}</Text> : null}
+      <View style={[styles.mt24, rodando && styles.desativado]} pointerEvents={rodando ? 'none' : 'auto'}>
         <Text style={styles.rotulo}>Duração (minutos)</Text>
         <Chips opcoes={DURACOES[modo].map(String)} valor={String(minutos)} onChange={(v) => escolherDuracao(Number(v))} />
         {modo === 'Foco' && metas.length > 0 ? (
@@ -98,7 +101,7 @@ export default function FocoScreen() {
         ) : null}
       </View>
 
-      <Text style={[styles.secaoTitulo, { marginTop: 16 }]}>Hoje</Text>
+      <Text style={[styles.secaoTitulo, styles.mt16]}>Hoje</Text>
       <Text style={styles.cardDescricao}>
         {deHoje.length} sessão(ões) de foco · {minHoje} min
       </Text>

@@ -45,3 +45,5 @@ app-example
 serviceAccountKey.json
 .env
 node_modules
+*.exe
+*.exe
