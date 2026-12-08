@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TextInput, TouchableOpacity, View } from 'react-native';
+import { Image, TextInput, TouchableOpacity, View } from 'react-native';
 import { Text } from '../lib/components';
 import { cadastrar, entrar } from '../lib/rotasAuth';
 import { colors, styles } from '../styles';
@@ -28,18 +28,16 @@ export default function Auth({ navigation, cadastro }) {
 
   return (
     <View style={styles.container}>
+      <Image source={require('../assets/images/logo.png')} style={styles.logo} />
       <Text style={styles.titulo}>{cadastro ? 'Criar conta' : 'Rotina Escolar'}</Text>
       <Text style={styles.subtitulo}>{cadastro ? 'Comece a organizar sua rotina escolar' : 'Entre para continuar'}</Text>
       {cadastro && input('nome', 'Nome')}
       {input('email', 'E-mail', { autoCapitalize: 'none', keyboardType: 'email-address' })}
-      {input('senha', cadastro ? 'Senha (mín. 6 caracteres)' : 'Senha', { secureTextEntry: true })}
+      {input('senha', cadastro ? 'Senha (mín. 6 caracteres)' : 'Senha', { secureTextEntry: true, autoCapitalize: 'none', autoCorrect: false })}
       {erro ? <Text style={styles.erro}>{erro}</Text> : null}
 
       <TouchableOpacity style={styles.botao} onPress={enviar} disabled={carregando}>
         <Text style={styles.botaoTexto}>{carregando ? (cadastro ? 'Cadastrando...' : 'Entrando...') : cadastro ? 'Cadastrar' : 'Entrar'}</Text>
-      </TouchableOpacity>
-      <TouchableOpacity style={[styles.botao, styles.botaoDemo]} onPress={() => navigation.navigate('Main')}>
-        <Text style={styles.botaoTexto}>{cadastro ? 'Entrar sem cadastro (Modo Demo)' : 'Entrar sem login (Modo Demo)'}</Text>
       </TouchableOpacity>
       <TouchableOpacity onPress={() => navigation.navigate(cadastro ? 'Login' : 'Cadastro')}>
         <Text style={styles.link}>{cadastro ? 'Já tem conta? Entrar' : 'Não tem conta? Cadastre-se'}</Text>
