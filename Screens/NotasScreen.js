@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Campo, Card, Filtro, Tela, Text } from '../lib/components';
-import { useCrud } from '../lib/hooks';
+import { Campo, Card, Filtro, SeletorMateria, Tela, Text } from '../lib/components';
+import { useCrud, useMaterias } from '../lib/hooks';
 import { styles } from '../styles';
 import { corNota } from '../lib/utils';
 
@@ -9,10 +9,11 @@ export default function NotasScreen() {
   const { itens, f, gravar, remover } = useCrud('notas', { materia: '', avaliacao: '', nota: '' });
   const [filtro, setFiltro] = useState('Todas');
   const { materia, avaliacao, nota } = f.campos;
+  const { nomes, cor } = useMaterias();
 
   const confirmar = () => {
     const n = parseFloat(nota.replace(',', '.'));
-    if (!materia || !avaliacao || !nota) return f.setErro('Preencha matéria, avaliação e nota.');
+    if (!materia || !avaliacao || !nota) return f.setErro('Escolha a matéria e preencha avaliação e nota.');
     if (isNaN(n) || n < 0 || n > 10) return f.setErro('Nota inválida. Use de 0 a 10.');
     gravar({ materia, avaliacao, nota: n });
   };
@@ -25,7 +26,7 @@ export default function NotasScreen() {
     <Tela
       dados={lista} f={f} onSubmit={confirmar} vazio="Nenhuma nota aqui."
       campos={<>
-        <Campo f={f} k="materia" ph="Matéria" />
+        <SeletorMateria nomes={nomes} valor={materia} onChange={f.set('materia')} />
         <Campo f={f} k="avaliacao" ph="Avaliação (ex: Prova 1)" />
         <Campo f={f} k="nota" ph="Nota (0 a 10)" keyboardType="numbers-and-punctuation" />
       </>}
@@ -37,6 +38,7 @@ export default function NotasScreen() {
       </>}
       renderItem={({ item }) => (
         <Card
+          cor={cor(item.materia)}
           esq={<View style={[styles.dataBox, { backgroundColor: corNota(item.nota) }]}><Text style={styles.dataTexto}>{item.nota.toFixed(1)}</Text></View>}
           onPress={() => f.editar(item)} onRemover={() => remover(item.id)}
         >

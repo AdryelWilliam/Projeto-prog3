@@ -14,11 +14,16 @@ const NOMES_DIA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', '
 const HIT = { top: 10, bottom: 10, left: 10, right: 10 };
 
 const ATALHOS = [
-  { nome: 'Lembretes', icone: 'notifications-outline', cor: colors.roxo },
-  { nome: 'Notas', icone: 'bar-chart-outline', cor: colors.azul },
-  { nome: 'Metas', icone: 'flag-outline', cor: colors.olive },
-  { nome: 'Foco', icone: 'timer-outline', cor: colors.tan },
-  { nome: 'Perfil', icone: 'person-outline', cor: colors.rosa },
+  { nome: 'Tarefa', rotulo: 'Tarefas', icone: 'clipboard-outline', cor: colors.tan },
+  { nome: 'Provas', rotulo: 'Provas', icone: 'document-text-outline', cor: ERRO },
+  { nome: 'Calendario', rotulo: 'Calendário', icone: 'calendar-number-outline', cor: colors.azul },
+  { nome: 'Horarios', rotulo: 'Horários', icone: 'time-outline', cor: colors.olive },
+  { nome: 'Materias', rotulo: 'Matérias', icone: 'school-outline', cor: colors.rosa },
+  { nome: 'Lembretes', rotulo: 'Lembretes', icone: 'notifications-outline', cor: colors.roxo },
+  { nome: 'Notas', rotulo: 'Notas', icone: 'bar-chart-outline', cor: colors.azul },
+  { nome: 'Metas', rotulo: 'Metas', icone: 'flag-outline', cor: colors.olive },
+  { nome: 'Foco', rotulo: 'Foco', icone: 'timer-outline', cor: colors.tan },
+  { nome: 'Perfil', rotulo: 'Perfil', icone: 'person-outline', cor: colors.rosa },
 ];
 
 function Secao({ titulo, icone, cor = colors.text, acao, onAcao, children }) {
@@ -76,6 +81,7 @@ export default function HomeScreen({ navigation, route }) {
   const [metas] = useLista('metas');
   const [notas] = useLista('notas');
   const [sessoes] = useLista('foco');
+  const [materias] = useLista('materias');
 
   useEffect(() => {
     const carregar = () => AsyncStorage.getItem('usuario').then((v) => v && setUsuario(JSON.parse(v)));
@@ -165,6 +171,11 @@ export default function HomeScreen({ navigation, route }) {
         <Numero valor={minFocoHoje} rotulo="min de foco" icone="timer-outline" cor={colors.azul} onPress={ir('Foco')} />
       </View>
       {atrasadas ? <Text style={styles.atrasadas}>Você tem {atrasadas} tarefa(s) atrasada(s).</Text> : null}
+      {materias.length === 0 ? (
+        <View style={styles.secao}>
+          <Vazio texto="Comece cadastrando suas matérias. Depois é só escolher a matéria ao criar tarefas, aulas e notas." botao="Cadastrar matérias" onPress={ir('Materias')} cor={colors.rosa} />
+        </View>
+      ) : null}
 
       <Secao titulo="Para entregar" icone="clipboard-outline" cor={colors.tan} acao="Ver todas" onAcao={ir('Tarefa')}>
         {proximasTarefas.length === 0 ? (
@@ -242,14 +253,14 @@ export default function HomeScreen({ navigation, route }) {
         </TouchableOpacity>
       ) : null}
 
-      <Secao titulo="Atalhos" icone="apps-outline" cor={colors.rosa}>
+      <Secao titulo="Todas as funções" icone="apps-outline" cor={colors.rosa}>
         <View style={styles.atalhos}>
           {ATALHOS.map((a) => (
             <TouchableOpacity key={a.nome} onPress={ir(a.nome)} style={[styles.cartao, styles.atalho, { backgroundColor: a.cor + '1A', borderColor: a.cor + '55' }]}>
               <View style={[styles.atalhoIcone, { backgroundColor: a.cor }]}>
                 <Ionicons name={a.icone} size={24} color="#fff" />
               </View>
-              <Text style={styles.atalhoNome}>{a.nome}</Text>
+              <Text style={styles.atalhoNome}>{a.rotulo}</Text>
             </TouchableOpacity>
           ))}
         </View>

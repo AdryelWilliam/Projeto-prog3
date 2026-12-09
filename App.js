@@ -17,9 +17,11 @@ import HomeScreen from './Screens/HomeScreen';
 import HorariosScreen from './Screens/HorariosScreen';
 import LembretesScreen from './Screens/LembretesScreen';
 import LoginScreen from './Screens/LoginScreen';
+import MateriasScreen from './Screens/MateriasScreen';
 import MetasScreen from './Screens/MetasScreen';
 import NotasScreen from './Screens/NotasScreen';
 import PerfilScreen from './Screens/PerfilScreen';
+import ProvasScreen from './Screens/ProvasScreen';
 import TarefaScreen from './Screens/TarefaScreen';
 import { colors, styles } from './styles';
 
@@ -29,8 +31,10 @@ const Tab = createBottomTabNavigator();
 const MENU = [
   { nome: 'Home', rotulo: 'Início', icone: 'home-outline', aba: true },
   { nome: 'Tarefa', rotulo: 'Tarefas', icone: 'clipboard-outline', aba: true },
+  { nome: 'Provas', rotulo: 'Provas', icone: 'document-text-outline', aba: true },
   { nome: 'Calendario', rotulo: 'Calendário', icone: 'calendar-number-outline', aba: true },
   { nome: 'Horarios', rotulo: 'Horários', icone: 'time-outline', aba: true },
+  { nome: 'Materias', rotulo: 'Matérias', icone: 'school-outline' },
   { nome: 'Lembretes', rotulo: 'Lembretes', icone: 'notifications-outline' },
   { nome: 'Notas', rotulo: 'Notas e Desempenho', icone: 'bar-chart-outline' },
   { nome: 'Metas', rotulo: 'Metas de Estudo', icone: 'flag-outline' },
@@ -137,6 +141,7 @@ function Tabs() {
     >
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Tarefa" component={TarefaScreen} options={{ title: 'Tarefas' }} />
+      <Tab.Screen name="Provas" component={ProvasScreen} options={{ title: 'Provas' }} />
       <Tab.Screen name="Calendario" component={CalendarioScreen} options={{ title: 'Calendário' }} />
       <Tab.Screen name="Horarios" component={HorariosScreen} options={{ title: 'Horários' }} />
     </Tab.Navigator>
@@ -168,6 +173,7 @@ export default function App() {
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="Cadastro" component={CadastroScreen} />
             <Stack.Screen name="Main" component={Tabs} />
+            <Stack.Screen name="Materias" component={MateriasScreen} options={telaMenu('Matérias')} />
             <Stack.Screen name="Lembretes" component={LembretesScreen} options={telaMenu('Lembretes')} />
             <Stack.Screen name="Notas" component={NotasScreen} options={telaMenu('Notas e Desempenho')} />
             <Stack.Screen name="Metas" component={MetasScreen} options={telaMenu('Metas de Estudo')} />

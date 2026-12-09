@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
-import { Campo, Card, Check, Filtro, Seletor, Tela, Text } from '../lib/components';
-import { useCrud } from '../lib/hooks';
+import { Campo, Card, Check, Filtro, Seletor, SeletorMateria, Tela, Text } from '../lib/components';
+import { useCrud, useMaterias } from '../lib/hooks';
 import { colors, styles } from '../styles';
 import { COR_PRIORIDADE, ERRO, PRIORIDADES, dataValida, hojeMs, mascaraData, paraData } from '../lib/utils';
 
@@ -9,6 +9,7 @@ export default function TarefaScreen() {
   const { itens, salvar, f, gravar, remover, alterar } = useCrud('tarefas', { titulo: '', materia: '', prazo: '', prioridade: 'Média' });
   const [filtro, setFiltro] = useState('Todas');
   const { titulo, materia, prazo, prioridade } = f.campos;
+  const { nomes, cor } = useMaterias();
 
   const confirmar = () => {
     if (!titulo || !prazo) return f.setErro('Preencha o título e o prazo.');
@@ -32,7 +33,7 @@ export default function TarefaScreen() {
       ) : null}
       campos={<>
         <Campo f={f} k="titulo" ph="Título da tarefa" />
-        <Campo f={f} k="materia" ph="Matéria (opcional)" />
+        <SeletorMateria nomes={nomes} valor={materia} onChange={f.set('materia')} opcional />
         <Campo f={f} k="prazo" ph="Prazo (ex: 1510)" mask={mascaraData} keyboardType="number-pad" />
         <Seletor rotulo="Prioridade" opcoes={PRIORIDADES} valor={prioridade} onChange={f.set('prioridade')} />
       </>}
@@ -47,6 +48,7 @@ export default function TarefaScreen() {
         const atrasada = !item.feita && paraData(item.prazo) < hoje;
         return (
           <Card
+            cor={cor(item.materia)}
             esq={<Check on={item.feita} onPress={() => alterar(item.id, (t) => ({ feita: !t.feita }))} />}
             onPress={() => f.editar(item)} onRemover={() => remover(item.id)}
           >

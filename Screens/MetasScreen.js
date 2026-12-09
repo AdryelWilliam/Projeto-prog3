@@ -1,18 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
 import { TouchableOpacity } from 'react-native';
-import { Campo, Card, Tela, Text } from '../lib/components';
-import { useCrud } from '../lib/hooks';
+import { Campo, Card, SeletorMateria, Tela, Text } from '../lib/components';
+import { useCrud, useMaterias } from '../lib/hooks';
 import { colors, styles } from '../styles';
 
 export default function MetasScreen() {
-  const { itens, f, gravar, remover, alterar } = useCrud('metas', { titulo: '', alvo: '' });
-  const { titulo, alvo } = f.campos;
+  const { itens, f, gravar, remover, alterar } = useCrud('metas', { titulo: '', alvo: '', materia: '' });
+  const { titulo, alvo, materia } = f.campos;
+  const { nomes, cor } = useMaterias();
 
   const confirmar = () => {
     const h = parseInt(alvo, 10);
-    if (!titulo || !alvo) return f.setErro('Preencha o título e as horas.');
+    const t = titulo || (materia ? `Estudar ${materia}` : '');
+    if (!t || !alvo) return f.setErro('Informe a meta (ou escolha uma matéria) e as horas.');
     if (isNaN(h) || h < 1) return f.setErro('Horas inválidas. Use um número maior que 0.');
-    gravar({ titulo, alvo: h }, { feito: 0 });
+    gravar({ titulo: t, alvo: h, materia }, { feito: 0 });
   };
 
   const concluidas = itens.filter((m) => m.feito >= m.alvo).length;
@@ -23,6 +25,7 @@ export default function MetasScreen() {
       campos={<>
         <Campo f={f} k="titulo" ph="Meta (ex: Estudar Cálculo)" />
         <Campo f={f} k="alvo" ph="Horas a estudar (ex: 10)" keyboardType="numeric" />
+        <SeletorMateria nomes={nomes} valor={materia} onChange={f.set('materia')} opcional />
       </>}
       resumo={<Text style={styles.contador}>{concluidas} de {itens.length} meta(s) concluída(s)</Text>}
       renderItem={({ item }) => {
@@ -31,6 +34,7 @@ export default function MetasScreen() {
         return (
           <Card
             onPress={() => f.editar(item)} onRemover={() => remover(item.id)}
+            cor={cor(item.materia)}
             extra={<>
               <TouchableOpacity onPress={() => ajustar(-1)}>
                 <Ionicons name="remove-circle-outline" size={26} color={colors.textSecondary} style={ styles.iconeAcao } />
@@ -41,7 +45,7 @@ export default function MetasScreen() {
             </>}
           >
             <Text style={styles.cardTitulo}>{item.titulo}</Text>
-            <Text style={styles.cardDescricao}>{Math.round(item.feito * 10) / 10}/{item.alvo}h</Text>
+            <Text style={styles.cardDescricao}>{item.materia ? `${item.materia} · ` : ''}{Math.round(item.feito * 10) / 10}/{item.alvo}h</Text>
             <Text style={[styles.cardTipo, { color: pct >= 100 ? colors.olive : colors.tan }]}>{pct}%</Text>
           </Card>
         );
